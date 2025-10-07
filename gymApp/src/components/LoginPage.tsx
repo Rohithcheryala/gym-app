@@ -1,9 +1,10 @@
 // gymApp/src/components/LoginPage.tsx
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
-import * as jwt_decode from "jwt-decode";
+import { jwtDecode } from "jwt-decode"; // ✅ correct named import
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,7 +34,9 @@ const LoginPage = () => {
         password,
       });
 
+      // Save token and navigate
       localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
       navigate("/dashboard");
     } catch (err: any) {
       console.error(err);
@@ -47,14 +50,17 @@ const LoginPage = () => {
       const token = credentialResponse.credential;
       if (!token) throw new Error("No Google token found");
 
-      // Decode Google ID token
-      const decoded = jwt_decode.default<GoogleTokenPayload>(token);
+      // ✅ Decode Google ID token
+      const decoded = jwtDecode<GoogleTokenPayload>(token);
       console.log("Google user info:", decoded);
 
-      // Send token to backend for authentication
+      // Send Google token to backend
       const res = await axios.post("http://localhost:3000/auth/google", { token });
 
+      // Save backend JWT token
       localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
       navigate("/dashboard");
     } catch (err) {
       console.error("Google login error:", err);
@@ -63,11 +69,15 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-6 px-4">
-      <h2 className="text-3xl font-bold text-orange-400">Login</h2>
+    <div className="flex flex-col items-center justify-center min-h-screen gap-6 px-4 bg-gray-50">
+      <h2 className="text-3xl font-bold text-orange-500">Login</h2>
       <p className="text-gray-600">Sign in to access your dashboard</p>
 
-      {error && <div className="text-red-600 text-sm">{error}</div>}
+      {error && (
+        <div className="text-red-600 text-sm bg-red-100 border border-red-200 rounded-md px-3 py-2">
+          {error}
+        </div>
+      )}
 
       {/* Email/Password Form */}
       <form
@@ -98,7 +108,10 @@ const LoginPage = () => {
           />
         </div>
 
-        <Button type="submit" className="bg-orange-400 hover:bg-orange-500 text-white">
+        <Button
+          type="submit"
+          className="bg-orange-500 hover:bg-orange-600 text-white font-semibold"
+        >
           Sign In
         </Button>
       </form>
@@ -110,6 +123,7 @@ const LoginPage = () => {
         <GoogleLogin
           onSuccess={handleGoogleLogin}
           onError={() => setError("Google login failed")}
+          useOneTap
         />
       </GoogleOAuthProvider>
     </div>
