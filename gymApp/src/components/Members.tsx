@@ -1,5 +1,6 @@
 // gymApp/src/components/Members.tsx
 import * as React from "react";
+import axios from "axios";
 
 // Dialog for edit/add pop-up
 import {
@@ -121,6 +122,42 @@ const Members = () => {
     joinDate: "",
     endDate: "",
   });
+
+    /* ---------------- Fetch Members from backend ---------------- */
+  React.useEffect(() => {
+    const fetchMembers = async () => {
+      try {
+        const res = await axios.get("http://localhost:3000/admin/users", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+
+        const members = res.data.users.map((u: any) => ({
+          id: u._id,
+          Member: u.name,
+          contact: u.whatsappNumber,
+          payment: u.paymentHistory?.[0]?.amount ?? 0,
+          actions:
+            u.paymentStatus === "overdue"
+              ? "Due"
+              : u.paymentStatus === "paid"
+              ? "Paid"
+              : "Activate",
+          joinDate: u.paymentHistory?.[0]?.fromDate
+            ? new Date(u.paymentHistory[0].fromDate).getTime()
+            : Date.now(),
+          endDate: u.paymentDueDate
+            ? new Date(u.paymentDueDate).getTime()
+            : undefined,
+        }));
+
+        setData(members);
+      } catch (err) {
+        console.error("Error fetching members:", err);
+      }
+    };
+    fetchMembers();
+  }, []);
+
 
   /* ---------------- Edit Member effect ---------------- */
   React.useEffect(() => {

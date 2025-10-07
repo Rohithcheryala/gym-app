@@ -6,6 +6,7 @@ import DashBoard from "./components/DashBoard";
 import Members from "./components/Members";
 import Reminders from "./components/Reminders";
 import Settings from "./components/Settings";
+import LoginPage from "./components/LoginPage";
 
 const App = () => {
   return (
@@ -14,6 +15,7 @@ const App = () => {
       {/* Routes for navigate */}
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
+        <Route path="/loginPage" element={<LoginPage />} />
         <Route path="/dashboard" element={<DashBoard />} />
         <Route path="/members" element={<Members />} />
         <Route path="/reminders" element={<Reminders />} />
