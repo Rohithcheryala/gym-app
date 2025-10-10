@@ -1,6 +1,6 @@
 // gymApp/src/components/Header.tsx
-import { Dumbbell, Menu } from "lucide-react";
-import { NavLink, Link } from "react-router-dom";
+import { Dumbbell, Menu, LogOut } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
   Sheet,
   SheetContent,
@@ -9,8 +9,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "./ui/sheet";
+import { Button } from "./ui/button";
 
 const HeaderBar = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/loginPage", { replace: true });
+  };
+
   return (
     <header className="flex justify-between items-center sticky gap-5 top-0 w-full h-16 shadow-xl bg-white z-10 px-4 sm:px-5 md:px-20 lg:px-35">
       {/* Icon & Logo */}
@@ -24,8 +33,8 @@ const HeaderBar = () => {
         </div>
       </Link>
 
-      {/* NavBar */}
-      <nav className="md:flex hidden gap-1">
+      {/* NavBar - Desktop */}
+      <nav className="md:flex hidden gap-1 items-center">
         {[
           { to: "/dashboard", label: "Dashboard" },
           { to: "/members", label: "Members" },
@@ -44,11 +53,20 @@ const HeaderBar = () => {
             {label}
           </NavLink>
         ))}
+        
+        {/* Logout Button - Desktop */}
+        <Button
+          onClick={handleLogout}
+          variant="outline"
+          className="ml-2 border-orange-500 text-orange-600 cursor-pointer hover:bg-orange-50"
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Logout
+        </Button>
       </nav>
 
-      {/*mobile burger menu */}
+      {/* Mobile burger menu */}
       <div className="md:hidden">
-        {/* Sheet from ShadCn */}
         <Sheet>
           <SheetTrigger asChild>
             <button className="p-2 rounded-lg transition-all hover:bg-gray-200 duration-300">
@@ -85,6 +103,16 @@ const HeaderBar = () => {
                   {label}
                 </NavLink>
               ))}
+
+              {/* Logout Button - Mobile */}
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="w-full mt-4 border-orange-500 text-orange-600 hover:bg-orange-50"
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Logout
+              </Button>
             </nav>
           </SheetContent>
         </Sheet>
